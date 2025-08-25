@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Uni-Talk • Campus Social</title>
+  <style>
+    :root{
+      /* === Light theme tweaks as requested === */
+      --bg: #f5f7fb;           /* page background (light) */
+      --card: #ffffff;         /* cards/containers now white */
+      --muted: #6b7280;        /* secondary text (darker for light bg) */
+      --text: #1f2937;         /* primary text (dark) */
+      --brand: #6c7cff;        /* brand accent */
+      --accent: #00d4b3;       /* secondary accent */
+      --border: #e6eaf5;       /* subtle borders on light */
+      --danger: #ff6b6b;
+      --warning: #ffb020;
+      --success: #38d39f;
+      --radius: 14px;
+      --shadow: 0 8px 24px rgba(15, 23, 42, .08);
+      --shadow-sm: 0 2px 10px rgba(15, 23, 42, .06);
+      --font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: var(--font);
+      color: var(--text);
+      /* keep the subtle brand glow but over a light base */
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(108,124,255,.10), transparent 60%),
+        radial-gradient(800px 500px at 100% 0%, rgba(0,212,179,.08), transparent 60%),
+        var(--bg);
+      line-height: 1.45;
+    }
+
+    /* ====== Top Nav ====== */
+    .topbar{
+      position: sticky; top:0; z-index:1000;
+      backdrop-filter: blur(10px);
+      background: rgba(255,255,255,.75);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner{
+      display:flex; align-items:center; gap:12px;
+      padding: 12px clamp(12px, 3vw, 28px);
+      max-width: 1300px; margin:0 auto;
+    }
+    .logo{
+      display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.3px;
+    }
+    .logo-badge{
+      width:34px; height:34px; border-radius:10px;
+      background: linear-gradient(135deg, var(--brand), var(--accent));
+      display:grid; place-items:center; font-weight:900; color:#0a0d1a;
+      box-shadow: var(--shadow-sm);
+    }
+    .search{
+      flex:1; position:relative;
+    }
+    .search input{
+      width:100%; padding:12px 42px 12px 40px; border-radius:999px;
+      border:1px solid var(--border); background: #fff; color:var(--text);
+      outline:none;
+    }
+    .search .icon-left, .search .icon-right{
+      position:absolute; top:50%; transform:translateY(-50%);
+      width:18px; height:18px; opacity:.8;
+    }
+    .search .icon-left{ left:14px }
+    .search .icon-right{ right:14px; cursor:pointer }
+    .top-actions{
+      display:flex; align-items:center; gap:10px;
+    }
+    .btn{
+      border:1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding:10px 14px; border-radius: 12px;
+      display:inline-flex; align-items:center; gap:8px;
+      cursor:pointer; transition:.2s ease transform, .2s ease background;
+      box-shadow: var(--shadow-sm);
+    }
+    .btn:hover{ transform: translateY(-1px); background:#f9fafb }
+    .btn.primary{
+      background: linear-gradient(135deg, var(--brand), #8f9aff);
+      color:#0a0d1a; border: none; font-weight:700; box-shadow: var(--shadow-sm);
+    }
+    .avatar{
+      width:36px; height:36px; border-radius:50%;
+      background: linear-gradient(135deg, #7d8aff, #b0baff);
+      display:grid; place-items:center; color:#060914; font-weight:800;
+      border:1px solid var(--border);
+    }
+
+    /* ====== Layout ====== */
+    .shell{
+      max-width:1300px; margin:16px auto; padding:0 clamp(12px, 3vw, 28px);
+      display:grid; gap:16px;
+      grid-template-columns: 260px minmax(0, 1fr) 320px;
+    }
+    @media (max-width: 1100px){
+      .shell{ grid-template-columns: 220px 1fr; }
+      .aside-right{ display:none }
+    }
+    @media (max-width: 860px){
+      .shell{ grid-template-columns: 1fr; }
+      .aside-left{ position:fixed; inset:0 40% 0 0; max-width:320px; background:#fff; z-index:1200; transform:translateX(-110%); transition:.25s ease transform; }
+      .aside-left.open{ transform: translateX(0) }
+      .backdrop{ content:""; position:fixed; inset:0; background:rgba(0,0,0,.25); display:none; }
+      .backdrop.show{ display:block }
+      .mobile-toggle{ display:inline-flex }
+    }
+    .mobile-toggle{ display:none }
+    .card{
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+    }
+    .section-title{
+      padding:14px 16px; margin:0; font-size:.95rem; color:var(--muted); letter-spacing:.2px;
+      border-bottom:1px solid var(--border);
+    }
+
+    /* ====== Left Aside / Navigation ====== */
+    .aside-left{
+      display:flex; flex-direction:column; gap:12px; height:fit-content; align-self:start;
+    }
+    .brand-intro{
+      padding:16px; display:flex; gap:12px; align-items:center;
+    }
+    .brand-intro p{ margin:0; font-size:.9rem; color:var(--muted) }
+    .nav{
+      padding:10px;
+    }
+    .nav a{
+      display:flex; align-items:center; gap:12px;
+      padding:10px 12px; border-radius:12px; color:var(--text); text-decoration:none;
+      border:1px solid transparent; transition:.2s ease background, .2s ease border;
+    }
+    .nav a:hover{ background:#f2f5ff; border-color: var(--border) }
+    .nav a.active{
+      background: linear-gradient(90deg, rgba(108,124,255,.14), transparent);
+      border-color: rgba(108,124,255,.35);
+    }
+    .nav .tick{ margin-left:auto; color:var(--muted); font-size:.8rem }
+
+    .mini-card{
+      padding:12px 14px; margin: 0 10px 10px 10px; border-radius:12px; border:1px dashed var(--border);
+      color:var(--muted); font-size:.9rem; background:#fff;
+    }
+
+    /* ====== Feed ====== */
+    .feed{ display:flex; flex-direction:column; gap:16px }
+    .composer{
+      padding:14px; display:flex; gap:12px; align-items:flex-start;
+    }
+    .composer .pfp{
+      width:44px; height:44px; border-radius:50%; background: linear-gradient(135deg, var(--accent), #7ff2e2);
+      display:grid; place-items:center; color:#06121a; font-weight:800;
+    }
+    .composer textarea{
+      flex:1; resize: vertical; min-height:48px; max-height: 200px;
+      background:#fff; color:var(--text);
+      padding:12px 14px; border-radius:12px; border:1px solid var(--border); outline:none;
+    }
+    .composer .actions{ display:flex; gap:8px; flex-wrap:wrap }
+    .chip{
+      padding:8px 12px; border-radius:999px; border:1px solid var(--border);
+      background:#fff; font-size:.85rem; cursor:pointer; color: var(--muted);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tabs{
+      display:flex; gap:8px; padding:8px; border-bottom:1px solid var(--border);
+    }
+    .tab{
+      padding:10px 14px; border-radius:999px; cursor:pointer;
+      border:1px solid var(--border); background:#fff; font-weight:600; font-size:.9rem; color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+    .tab.active{ background: linear-gradient(135deg, rgba(108,124,255,.14), rgba(0,212,179,.12)) }
+
+    .post{
+      padding:14px; display:flex; gap:12px;
+    }
+    .post .left{
+      width:40px; height:40px; border-radius:50%; background:#e8ecff; display:grid; place-items:center; font-weight:700; color:#3b4ac0;
+      border: 1px solid var(--border);
+    }
+    .post .body{ flex:1 }
+    .post .meta{
+      display:flex; align-items:center; gap:8px; color:var(--muted); font-size:.85rem;
+    }
+    .post .title{ margin:.2rem 0 .4rem; font-weight:700 }
+    .post .tags{ display:flex; gap:8px; flex-wrap:wrap; margin-top:8px }
+    .tag{
+      font-size:.75rem; padding:6px 10px; border-radius:999px; background:#f6f7fb; border:1px solid var(--border); color:var(--muted)
+    }
+    .cover{
+      margin-top:10px; border-radius:12px; border:1px solid var(--border);
+      height:180px; background:
+        linear-gradient(135deg, rgba(108,124,255,.18), rgba(0,212,179,.16)),
+        repeating-linear-gradient(45deg, rgba(0,0,0,.03) 0 8px, rgba(0,0,0,0) 8px 16px);
+    }
+    .post .cta{ display:flex; gap:10px; margin-top:10px }
+    .icon-btn{
+      border:1px solid var(--border); background:#fff; border-radius:10px; padding:8px 10px; cursor:pointer;
+      display:inline-flex; align-items:center; gap:8px; font-size:.9rem; color:var(--muted);
+      box-shadow: var(--shadow-sm);
+    }
+    .icon-btn:hover{ background:#f9fafb }
+    .badge{ padding:2px 8px; border-radius:8px; font-size:.7rem; background:#f8fafc; border:1px solid var(--border); color: var(--muted) }
+
+    /* ====== Right Aside ====== */
+    .aside-right{ display:flex; flex-direction:column; gap:16px; align-self:start }
+    .panel{ padding:12px }
+    .list{ display:flex; flex-direction:column; gap:10px; }
+    .list a{
+      text-decoration:none; color:var(--text); border:1px solid var(--border);
+      padding:10px 12px; border-radius:12px; background:#fff;
+      display:flex; align-items:center; justify-content:space-between;
+      box-shadow: var(--shadow-sm);
+    }
+    .pill{ font-size:.75rem; padding:6px 10px; border-radius:999px; background:#f6f7fb; border:1px solid var(--border); color:var(--muted) }
+
+    /* ====== Footer ====== */
+    footer{
+      max-width:1300px; margin:24px auto 60px; padding:0 clamp(12px, 3vw, 28px);
+      display:flex; justify-content:space-between; align-items:center; color:var(--muted); font-size:.85rem;
+    }
+    footer a{ color:var(--muted); text-decoration:none }
+  </style>
+</head>
+<body>
+
+  <!-- ===== Top Bar ===== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="btn mobile-toggle" id="openNav" title="Menu">
+        <!-- menu icon -->
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        Menu
+      </button>
+
+      <div class="logo" aria-label="Uni-Talk">
+        <div class="logo-badge">U</div>
+        <div>Uni-Talk</div>
+      </div>
+
+      <div class="search">
+        <svg class="icon-left" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="search" placeholder="Search courses, clubs, people, posts…"/>
+        <svg class="icon-right" viewBox="0 0 24 24" fill="none"><path d="M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Upload
+        </button>
+        <button class="btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M18 8a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z" stroke="currentColor" stroke-width="2"/><path d="M21 21l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Alerts
+        </button>
+        <button class="btn primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M21 15V8a2 2 0 0 0-2-2h-2l-1-2H8L7 6H5a2 2 0 0 0-2 2v7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="3" y="10" width="18" height="9" rx="2" stroke="currentColor" stroke-width="2"/></svg>
+          New Post
+        </button>
+        <div class="avatar" title="Profile">U</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Backdrop for mobile nav -->
+  <div class="backdrop" id="navBackdrop"></div>
+
+  <!-- ===== Main Shell ===== -->
+  <main class="shell">
+    <!-- Left Aside: Navigation -->
+    <aside class="aside-left card" id="asideNav" aria-label="Primary">
+      <div class="brand-intro">
+        <div class="logo-badge" style="flex:0 0 34px;">U</div>
+        <div>
+          <strong>Uni-Talk</strong>
+          <p>Stay updated with campus life.</p>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <a href="#" class="active">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 10.5 12 4l9 6.5V20a1 1 0 0 1-1 1h-6v-6H10v6H4a1 1 0 0 1-1-1v-9.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          Home <span class="tick">•</span>
+        </a>
+        <a href="#">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 4h14v16H5z" stroke="currentColor" stroke-width="2"/><path d="M9 8h6M9 12h6M9 16h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Education
+        </a>
+        <a href="#">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 22a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z" stroke="currentColor" stroke-width="2"/><path d="M12 6v6l4 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Alerts <span class="pill">3</span>
+        </a>
+        <a href="#">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 7h18M3 12h18M3 17h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Events & Notices
+        </a>
+        <a href="#">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 7v10M7 12h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Clubs & Societies
+        </a>
+        <a href="#">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 6h16v12H4z" stroke="currentColor" stroke-width="2"/><path d="M8 6V4h8v2" stroke="currentColor" stroke-width="2"/></svg>
+          Resources
+        </a>
+        <a href="#">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M21 15a4 4 0 1 1-8 0V9a4 4 0 1 1 8 0v6Z" stroke="currentColor" stroke-width="2"/><path d="M3 12h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Messages (DMs)
+        </a>
+      </nav>
+
+      <div class="mini-card">
+        Tip: Use <strong>New Post</strong> to share study notes, exam tips, or urgent alerts.
+      </div>
+    </aside>
+
+    <!-- Center: Feed -->
+    <section class="feed">
+      <!-- Composer -->
+      <div class="card composer">
+        <div class="pfp">U</div>
+        <textarea placeholder="Share an update, ask a question, or post a resource…"></textarea>
+        <div class="actions">
+          <button class="chip">Post Update</button>
+          <button class="chip">Add Resource</button>
+          <button class="chip">Ask Question</button>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="card">
+        <div class="tabs">
+          <button class="tab active" data-tab="education">Education</button>
+          <button class="tab" data-tab="alerts">Alerts</button>
+          <button class="tab" data-tab="buzz">Campus Buzz</button>
+        </div>
+
+        <!-- Tab: Education -->
+        <div class="tab-panel" id="education" style="padding:10px 6px 6px;">
+          <article class="post">
+            <div class="left">CS</div>
+            <div class="body">
+              <div class="meta"><strong>CS Department</strong> · <span>2h ago</span> · <span class="badge">Syllabus</span></div>
+              <div class="title">Updated OS Lab Syllabus for Semester V</div>
+              <div>Download the updated lab plan and grading rubric. Lab 1 starts next Monday—bring your laptops configured with GCC + Make.</div>
+              <div class="tags"><span class="tag">#OperatingSystems</span><span class="tag">#Lab</span><span class="tag">#SemesterV</span></div>
+              <div class="cover" aria-hidden="true"></div>
+              <div class="cta">
+                <button class="icon-btn">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="m20 6-11 11-5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  Save
+                </button>
+                <button class="icon-btn">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M21 15a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V7" stroke="currentColor" stroke-width="2"/><path d="M7 10h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                  Comment
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <article class="post">
+            <div class="left">EC</div>
+            <div class="body">
+              <div class="meta"><strong>ECE Club</strong> · <span>4h ago</span> · <span class="badge">Workshop</span></div>
+              <div class="title">FPGA 101: Hands-on Intro Session</div>
+              <div>Bring a laptop. We’ll provide dev boards. Seats limited—first come first served.</div>
+              <div class="tags"><span class="tag">#Hardware</span><span class="tag">#FPGA</span></div>
+              <div class="cta">
+                <button class="icon-btn">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                  Register
+                </button>
+                <button class="icon-btn">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 7h14v10H5z" stroke="currentColor" stroke-width="2"/><path d="M9 11h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                  Details
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Tab: Alerts -->
+        <div class="tab-panel" id="alerts" style="display:none; padding:10px 6px 6px;">
+          <article class="post">
+            <div class="left" style="background:#fde8e8;border:1px solid #f3c9c9;color:#8a2e2e">AL</div>
+            <div class="body">
+              <div class="meta"><strong>Exam Cell</strong> · <span>Now</span> · <span class="badge" style="border-color:#f3c9c9;background:#fff0f0;color:#b55353">Urgent</span></div>
+              <div class="title" style="color:#b55353">Exam venue changed for MA101 (Block B → Block D)</div>
+              <div>All students scheduled at 2:00 PM should report to Block D, Level 2, Rooms 201–207.</div>
+              <div class="tags"><span class="tag">#Exam</span><span class="tag">#VenueChange</span></div>
+              <div class="cta">
+                <button class="icon-btn">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 12h16M12 4v16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                  Add to Calendar
+                </button>
+                <button class="icon-btn">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M7 10h10M7 14h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                  Acknowledge
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Tab: Campus Buzz -->
+        <div class="tab-panel" id="buzz" style="display:none; padding:10px 6px 6px;">
+          <article class="post">
+            <div class="left" style="background:#e7f3eb;border:1px solid #cfe7d8;color:#2f5e44">CB</div>
+            <div class="body">
+              <div class="meta"><strong>Campus Buzz</strong> · <span>1d ago</span> · <span class="badge">Gallery</span></div>
+              <div class="title">Cultural Fest Highlights</div>
+              <div class="cover" aria-hidden="true" style="height:220px"></div>
+              <div class="cta">
+                <button class="icon-btn">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 21c-4-2.7-8-5.4-8-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 3.6-4 6.3-8 9Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  Like
+                </button>
+                <button class="icon-btn">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M21 15V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9" stroke="currentColor" stroke-width="2"/><path d="M7 19h10l4 3V15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                  Share
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Aside -->
+    <aside class="aside-right">
+      <div class="card panel">
+        <h3 class="section-title">Quick Access</h3>
+        <div class="list" style="padding:10px">
+          <a href="#"><span>Upload Notes</span><span class="pill">+ Add</span></a>
+          <a href="#"><span>Announcements</span><span class="pill">View</span></a>
+          <a href="#"><span>Ask Seniors</span><span class="pill">DM</span></a>
+          <a href="#"><span>Placement Corner</span><span class="pill">Open</span></a>
+        </div>
+      </div>
+
+      <div class="card panel">
+        <h3 class="section-title">Trending Topics</h3>
+        <div class="list" style="padding:10px">
+          <a href="#"><span>#ProjectExpo</span><span class="pill">124 posts</span></a>
+          <a href="#"><span>#GatePrep</span><span class="pill">86 posts</span></a>
+          <a href="#"><span>#HostelLife</span><span class="pill">61 posts</span></a>
+        </div>
+      </div>
+
+      <div class="card panel">
+        <h3 class="section-title">Upcoming</h3>
+        <div class="list" style="padding:10px">
+          <a href="#"><span>Hackathon Briefing</span><span class="pill">Thu 5 PM</span></a>
+          <a href="#"><span>Math Quiz League</span><span class="pill">Fri 2 PM</span></a>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    <div>© 2025 Uni-Talk</div>
+    <div><a href="#">About</a> · <a href="#">Guidelines</a> · <a href="#">Contact</a></div>
+  </footer>
+
+  <script>
+    // Mobile nav toggle
+    const openBtn = document.getElementById('openNav');
+    const aside = document.getElementById('asideNav');
+    const backdrop = document.getElementById('navBackdrop');
+    const toggleNav = (state) => {
+      if(state === 'open'){ aside.classList.add('open'); backdrop.classList.add('show'); }
+      else { aside.classList.remove('open'); backdrop.classList.remove('show'); }
+    };
+    openBtn?.addEventListener('click', ()=> toggleNav('open'));
+    backdrop?.addEventListener('click', ()=> toggleNav('close'));
+
+    // Tabs logic
+    const tabs = document.querySelectorAll('.tab');
+    const panels = {
+      education: document.getElementById('education'),
+      alerts: document.getElementById('alerts'),
+      buzz: document.getElementById('buzz')
+    };
+    tabs.forEach(t => {
+      t.addEventListener('click', ()=>{
+        tabs.forEach(x => x.classList.remove('active'));
+        t.classList.add('active');
+        Object.values(panels).forEach(p => p.style.display='none');
+        panels[t.dataset.tab].style.display='block';
+      });
+    });
+  </script>
+</body>
+</html>
